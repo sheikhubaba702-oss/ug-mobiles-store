@@ -1,0 +1,232 @@
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ShoppingCart, Smartphone, Headphones, BatteryCharging } from "lucide-react";
+import { motion } from "framer-motion";
+
+export default function UGMobilesWebsite() {
+  const products = [
+    {
+      id: 1,
+      name: "iPhone 14 Pro",
+      price: 320000,
+      image: "https://images.unsplash.com/photo-1663499482523-6c8f5f3c5a6e",
+    },
+    {
+      id: 2,
+      name: "Samsung S23 Ultra",
+      price: 285000,
+      image: "https://images.unsplash.com/photo-1678911820864-e8fcbf1a1b68",
+    },
+    {
+      id: 3,
+      name: "AirPods Pro",
+      price: 45000,
+      image: "https://images.unsplash.com/photo-1606220838315-056192d5e927",
+    },
+    {
+      id: 4,
+      name: "Fast Charger 25W",
+      price: 3500,
+      image: "https://images.unsplash.com/photo-1583864697784-a0efc8379f70",
+    },
+  ];
+
+  const [cart, setCart] = useState([]);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [customer, setCustomer] = useState({ name: "", phone: "", address: "" });
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+
+  const addToCart = (product) => {
+    setCart([...cart, product]);
+  };
+
+  const removeFromCart = (index) => {
+    const newCart = [...cart];
+    newCart.splice(index, 1);
+    setCart(newCart);
+  };
+
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+
+  const handleOrder = () => {
+    if (!customer.name || !customer.phone || !customer.address) {
+      alert("Please fill all customer details");
+      return;
+    }
+
+    const orderDetails = cart
+      .map((item) => `${item.name} - Rs. ${item.price}`)
+      .join("%0A");
+
+    const message = `New Order from Website:%0A%0AName: ${customer.name}%0APhone: ${customer.phone}%0AAddress: ${customer.address}%0A%0AProducts:%0A${orderDetails}%0A%0ATotal: Rs. ${total}%0APayment Method: ${paymentMethod}`;
+
+    const whatsappNumber = "923054639664";
+    const whatsappURL = `https://wa.me/${whatsappNumber}?text=${message}`;
+
+    window.open(whatsappURL, "_blank");
+
+    setCart([]);
+    setShowCheckout(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-800">
+      {/* Header */}
+      <header className="bg-black text-white py-6 px-6 flex justify-between items-center">
+        <h1 className="text-2xl font-bold">UG Mobiles & Accessories Hub</h1>
+        <div className="flex items-center gap-2">
+          <ShoppingCart />
+          <span>{cart.length}</span>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="bg-gradient-to-r from-black to-gray-800 text-white py-16 text-center">
+        <motion.h2
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-4xl font-bold mb-4"
+        >
+          Full Online Store with Cash on Delivery
+        </motion.h2>
+        <p>Shop Latest Smartphones & Accessories</p>
+      </section>
+
+      {/* Products */}
+      <section className="py-16 px-6 max-w-6xl mx-auto">
+        <h2 className="text-3xl font-bold text-center mb-12">Products</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {products.map((product) => (
+            <Card key={product.id} className="rounded-2xl shadow-lg">
+              <CardContent className="p-6 text-center">
+                <div className="mb-4">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-40 object-cover rounded-xl"
+                  />
+                </div>
+                <h3 className="text-xl font-semibold">{product.name}</h3>
+                <p className="mt-2 font-bold">Rs. {product.price.toLocaleString()}</p>
+                <Button
+                  className="mt-4 rounded-2xl"
+                  onClick={() => addToCart(product)}
+                >
+                  Add to Cart
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Cart Section */}
+      {cart.length > 0 && (
+        <section className="bg-white py-10 px-6 max-w-4xl mx-auto rounded-2xl shadow-xl">
+          <h2 className="text-2xl font-bold mb-6">Your Cart</h2>
+          {cart.map((item, index) => (
+            <div key={index} className="flex justify-between mb-3">
+              <span>{item.name}</span>
+              <div className="flex gap-4">
+                <span>Rs. {item.price.toLocaleString()}</span>
+                <button onClick={() => removeFromCart(index)} className="text-red-500">Remove</button>
+              </div>
+            </div>
+          ))}
+          <div className="mt-4 font-bold">Total: Rs. {total.toLocaleString()}</div>
+          <Button className="mt-6 rounded-2xl" onClick={() => setShowCheckout(true)}>
+            Proceed to Checkout
+          </Button>
+        </section>
+      )}
+
+      {/* Checkout */}
+      {showCheckout && (
+        <section className="py-16 px-6 max-w-2xl mx-auto">
+          <h2 className="text-2xl font-bold mb-6">Checkout Details</h2>
+          <div className="space-y-4">
+            <Input
+              placeholder="Full Name"
+              value={customer.name}
+              onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
+            />
+            <Input
+              placeholder="Phone Number"
+              value={customer.phone}
+              onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
+            />
+            <Input
+              placeholder="Delivery Address"
+              value={customer.address}
+              onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
+            />
+            <div className="space-y-3">
+              <div className="font-semibold">Select Payment Method:</div>
+
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  value="cod"
+                  checked={paymentMethod === "cod"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                />
+                Cash on Delivery
+              </label>
+
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  value="jazzcash"
+                  checked={paymentMethod === "jazzcash"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                />
+                JazzCash
+              </label>
+
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  value="easypaisa"
+                  checked={paymentMethod === "easypaisa"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                />
+                EasyPaisa
+              </label>
+
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  value="bank"
+                  checked={paymentMethod === "bank"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                />
+                Bank Transfer (Bank of Punjab)
+              </label>
+
+              {paymentMethod !== "cod" && (
+                <div className="bg-gray-100 p-4 rounded-xl text-sm">
+                  Secure payment instructions will be shared after order confirmation via WhatsApp (0305‑4639664).
+                  <br />
+                  ⚠️ For security reasons, payment details are not publicly displayed.
+                </div>
+              )}
+
+              <Button className="rounded-2xl w-full" onClick={handleOrder}>
+                Place Order
+              </Button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Footer */}
+      <footer className="bg-black text-white py-6 text-center mt-16">
+        <p>© {new Date().getFullYear()} UG Mobiles & Accessories Hub</p>
+        <p>WhatsApp: 0305-4639664 | Instagram: ugxhykh_official</p>
+      </footer>
+    </div>
+  );
+}
